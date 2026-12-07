@@ -12,3 +12,4 @@ Days I worked on projects with Claude Code.
 - 2026-12-05T21:07:00 — Storage cleanup scripts
 - 2026-12-05T21:34:00 — Home server and file app setup
 - 2026-12-06T12:22:00 — Backup verification
+- 2026-12-07T18:07:00 — Restore script and tests
