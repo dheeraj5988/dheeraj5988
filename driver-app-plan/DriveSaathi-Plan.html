@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DriveSaathi बिज़नेस प्लान</title>
+<meta name="description" content="अपनी गाड़ी, हमारा ड्राइवर — घंटे/दिन/आउटस्टेशन/मंथली ड्राइवर बुकिंग ऐप का पूरा एनालिसिस, बिज़नेस मॉडल और ऐप प्रीव्यू।">
+<style>
+:root{
+  --bg:#f6f7fb; --card:#ffffff; --ink:#151a2d; --muted:#5b6380; --line:#e3e6ef;
+  --brand:#0f766e; --brand-2:#14b8a6; --brand-ink:#ffffff; --accent:#f59e0b;
+  --good:#15803d; --bad:#b91c1c; --warn:#b45309; --chip:#eef2f7; --soft:#e6f6f4;
+  --phone:#0b1020; --shadow:0 6px 24px rgba(20,30,60,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c111c; --card:#151c2b; --ink:#e8ecf5; --muted:#9aa4bf; --line:#253049;
+    --brand:#2dd4bf; --brand-2:#14b8a6; --brand-ink:#04201d; --accent:#fbbf24;
+    --good:#4ade80; --bad:#f87171; --warn:#fbbf24; --chip:#1d2638; --soft:#12302d;
+    --phone:#05080f; --shadow:0 6px 24px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c111c; --card:#151c2b; --ink:#e8ecf5; --muted:#9aa4bf; --line:#253049;
+  --brand:#2dd4bf; --brand-2:#14b8a6; --brand-ink:#04201d; --accent:#fbbf24;
+  --good:#4ade80; --bad:#f87171; --warn:#fbbf24; --chip:#1d2638; --soft:#12302d;
+  --phone:#05080f; --shadow:0 6px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans Devanagari","Nirmala UI","Mangal",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  line-height:1.65;font-size:16px;-webkit-text-size-adjust:100%}
+a{color:var(--brand)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header.hero{background:linear-gradient(135deg,#0f766e,#115e59 55%,#134e4a);color:#fff;padding:36px 0 30px}
+.hero h1{margin:0 0 6px;font-size:clamp(26px,6vw,40px);line-height:1.2}
+.hero p{margin:0;opacity:.92;max-width:720px}
+.tag{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:2px 10px;border-radius:999px;font-size:13px;margin-bottom:12px}
+.score{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.score div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 14px;min-width:140px}
+.score b{display:block;font-size:22px}
+.score span{font-size:13px;opacity:.9}
+nav.toc{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+nav.toc .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:0 0 auto;text-decoration:none;color:var(--ink);background:var(--chip);padding:6px 12px;border-radius:999px;font-size:14px;white-space:nowrap}
+nav.toc a:hover{background:var(--soft);color:var(--brand)}
+section{padding:28px 0 6px}
+h2{font-size:clamp(21px,4.5vw,28px);margin:0 0 12px;line-height:1.3}
+h2 .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--brand);color:var(--brand-ink);font-size:17px;margin-right:8px;vertical-align:middle}
+h3{font-size:18px;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+ul.clean{margin:6px 0;padding-left:20px}
+ul.clean li{margin:4px 0}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--chip);color:var(--muted);margin:2px 4px 2px 0}
+.pill.good{background:rgba(21,128,61,.12);color:var(--good)}
+.pill.bad{background:rgba(185,28,28,.12);color:var(--bad)}
+.pill.warn{background:rgba(180,83,9,.14);color:var(--warn)}
+.callout{border-left:4px solid var(--brand);background:var(--soft);padding:12px 14px;border-radius:0 12px 12px 0;margin:12px 0}
+.callout.warn{border-color:var(--accent);background:rgba(245,158,11,.10)}
+.tbl{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:14.5px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--chip);font-weight:600}
+tr:last-child td{border-bottom:0}
+.num{font-variant-numeric:tabular-nums}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0}
+.steps li{counter-increment:s;position:relative;padding:8px 0 8px 44px;border-bottom:1px dashed var(--line)}
+.steps li:last-child{border-bottom:0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:30px;height:30px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-weight:700;font-size:14px}
+.kpi{display:flex;flex-direction:column;gap:2px}
+.kpi b{font-size:24px;color:var(--brand)}
+.verdict{display:flex;gap:14px;align-items:flex-start}
+.verdict .big{flex:0 0 auto;width:86px;height:86px;border-radius:20px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-size:28px;font-weight:800}
+.qa li{margin:8px 0}
+footer{padding:30px 0 50px;color:var(--muted);font-size:14px}
+
+/* ---------- Phone preview ---------- */
+.preview-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+.preview-tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;border-radius:12px;font:inherit;font-size:15px;cursor:pointer}
+.preview-tabs button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.phones{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
+.phone{width:300px;max-width:100%;background:var(--phone);border-radius:36px;padding:12px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.screen{background:#f4f6fa;color:#141a2c;border-radius:26px;overflow:hidden;height:600px;display:flex;flex-direction:column;font-size:14px}
+.sbar{display:flex;justify-content:space-between;padding:8px 18px 4px;font-size:11px;color:#55607a}
+.apphead{padding:10px 16px 12px;background:#0f766e;color:#fff}
+.apphead.dark{background:#1e293b}
+.apphead.amber{background:#92400e}
+.apphead h4{margin:0;font-size:17px}
+.apphead p{margin:2px 0 0;font-size:12px;opacity:.85}
+.sbody{flex:1;overflow-y:auto;padding:12px}
+.sbody::-webkit-scrollbar{width:0}
+.m-card{background:#fff;border:1px solid #e3e7f0;border-radius:14px;padding:12px;margin-bottom:10px}
+.m-label{font-size:12px;color:#5b6380;margin-bottom:6px;display:block}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg.two{grid-template-columns:1fr 1fr}
+.seg.three{grid-template-columns:repeat(3,1fr)}
+.seg button{border:1px solid #d6dbe7;background:#fff;border-radius:10px;padding:8px 2px;font:inherit;font-size:12px;cursor:pointer;color:#1d2438}
+.seg button.on{background:#0f766e;color:#fff;border-color:#0f766e}
+.m-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0}
+.m-input{width:100%;border:1px solid #d6dbe7;border-radius:10px;padding:9px 10px;font:inherit;font-size:13px;background:#fff;color:#141a2c}
+input[type=range]{width:100%;accent-color:#0f766e}
+.m-btn{width:100%;border:0;border-radius:12px;padding:12px;background:#0f766e;color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.m-btn.ghost{background:#fff;color:#0f766e;border:1px solid #0f766e}
+.m-btn.red{background:#dc2626}
+.m-btn.sm{padding:8px;font-size:13px}
+.price{font-size:26px;font-weight:800;color:#0f766e}
+.m-note{font-size:11px;color:#6b7390}
+.av{width:44px;height:44px;border-radius:50%;background:#0f766e;color:#fff;display:grid;place-items:center;font-weight:700;flex:0 0 auto}
+.otp{font-size:24px;letter-spacing:6px;font-weight:800;text-align:center;background:#ecfdf5;border:1px dashed #0f766e;border-radius:12px;padding:8px;color:#0f766e}
+.mapbox{height:120px;border-radius:12px;background:
+  linear-gradient(90deg,rgba(15,118,110,.08) 1px,transparent 1px) 0 0/22px 22px,
+  linear-gradient(rgba(15,118,110,.08) 1px,transparent 1px) 0 0/22px 22px,#e8f3f1;position:relative;margin-bottom:10px}
+.mapbox::after{content:"🚗";position:absolute;left:46%;top:38%;font-size:22px}
+.mapbox::before{content:"";position:absolute;left:12%;top:70%;width:62%;height:3px;background:#0f766e;transform:rotate(-18deg);transform-origin:left;border-radius:3px}
+.chk{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed #e3e7f0;font-size:13px}
+.chk:last-child{border-bottom:0}
+.dot{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff;flex:0 0 auto}
+.dot.ok{background:#16a34a}.dot.wait{background:#d97706}.dot.no{background:#9ca3af}
+.toggle{width:52px;height:28px;border-radius:999px;background:#cbd2e0;position:relative;cursor:pointer;border:0;flex:0 0 auto}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+.toggle.on{background:#16a34a}.toggle.on::after{left:27px}
+.stars{font-size:26px;letter-spacing:2px;cursor:pointer;user-select:none}
+.stars span{color:#cbd2e0}.stars span.on{color:#f59e0b}
+.mini-kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini-kpi div{background:#fff;border:1px solid #e3e7f0;border-radius:12px;padding:10px}
+.mini-kpi b{display:block;font-size:18px;color:#0f766e}
+.flag{border-left:3px solid #dc2626;padding-left:8px;margin:8px 0;font-size:13px}
+.flag.y{border-color:#d97706}
+.tabbar{display:flex;border-top:1px solid #e3e7f0;background:#fff}
+.tabbar span{flex:1;text-align:center;font-size:11px;padding:8px 0;color:#6b7390}
+.tabbar span.on{color:#0f766e;font-weight:700}
+.hidden{display:none !important}
+.toast{position:sticky;bottom:0;background:#111827;color:#fff;padding:8px 10px;border-radius:10px;font-size:12px;margin-top:6px}
+.phone-cap{text-align:center;color:var(--muted);font-size:13px;margin-top:8px}
+@media (max-width:420px){ .phone{width:100%} .screen{height:580px} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="tag">बिज़नेस एनालिसिस + ऐप प्रीव्यू · दिसंबर 2026</span>
+    <h1>DriveSaathi — गाड़ी आपकी, ड्राइवर हमारा</h1>
+    <p>घर पर गाड़ी है पर ड्राइवर नहीं? घंटे, दिन, आउटस्टेशन या पूरे महीने के लिए वेरिफ़ाइड ड्राइवर बुक करें। ड्राइवरों और गाड़ी मालिकों की एक भरोसेमंद कम्युनिटी।<br><span class="small">(“DriveSaathi” सिर्फ़ एक working name है, आप इसे बदल सकते हैं।)</span></p>
+    <div class="score">
+      <div><b>7.5 / 10</b><span>आइडिया स्कोर</span></div>
+      <div><b>₹111.8 Cr</b><span>DriveU का FY25 रेवेन्यू (मार्केट असली है)</span></div>
+      <div><b>PWA पहले</b><span>पहले वेब ऐप, फिर Android ऐप</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="सेक्शन">
+  <div class="wrap">
+    <a href="#verdict">1. नतीजा</a>
+    <a href="#market">2. मार्केट रिसर्च</a>
+    <a href="#gap">3. हमारा USP</a>
+    <a href="#model">4. बिज़नेस मॉडल</a>
+    <a href="#portals">5. तीन पोर्टल</a>
+    <a href="#drivers">6. ड्राइवर मैनेजमेंट</a>
+    <a href="#safety">7. सुरक्षा</a>
+    <a href="#feedback">8. फ़ीडबैक</a>
+    <a href="#marketing">9. मार्केटिंग</a>
+    <a href="#webvsapp">10. वेब या ऐप?</a>
+    <a href="#roadmap">11. रोडमैप</a>
+    <a href="#preview">12. ऐप प्रीव्यू</a>
+    <a href="#questions">13. आपसे सवाल</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 -->
+<section id="verdict">
+  <h2><span class="n">1</span>नतीजा: आइडिया कैसा है?</h2>
+  <div class="card verdict">
+    <div class="big">7.5</div>
+    <div>
+      <p style="margin-top:0"><b>आइडिया अच्छा है और मार्केट पहले से साबित है।</b> यह कोई नया-अनोखा आइडिया नहीं है। भारत में <b>DriveU</b> यही काम 2015 से कर रही है और FY25 में ₹111.8 करोड़ रेवेन्यू के साथ प्रॉफ़िट में है। कोरिया में “डेरी उनजॉन” (designated driver) का मार्केट 2020 में ही लगभग ₹20,000 करोड़ (2.77 ट्रिलियन वॉन) का था।</p>
+      <p>इसका मतलब है कि <b>डिमांड असली है</b>, पर <b>मुक़ाबला भी है</b>। जीत का रास्ता यह है कि हम वहाँ जाएँ जहाँ बड़े खिलाड़ी नहीं हैं (Tier-2/3 शहर) और <b>भरोसा + कम्युनिटी + लोकल सर्विस</b> को अपनी पहचान बनाएँ।</p>
+    </div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h3 style="margin-top:0">✅ मज़बूत पक्ष</h3>
+      <ul class="clean">
+        <li>गाड़ियाँ हर साल बढ़ रही हैं, पर फ़ुल-टाइम ड्राइवर रखना महँगा है (₹12–20 हज़ार/महीना)।</li>
+        <li>कैब महँगी है और लंबा इंतज़ार नहीं करती; अपनी गाड़ी में आराम और प्राइवेसी ज़्यादा है।</li>
+        <li><b>Asset-light</b> मॉडल: हमें गाड़ी नहीं ख़रीदनी, सिर्फ़ ड्राइवर और टेक्नोलॉजी।</li>
+        <li>ड्राइवरों को एक्स्ट्रा कमाई और फ़्लेक्सिबल काम मिलता है, इसलिए सप्लाई आसानी से मिलेगी।</li>
+        <li>शादी, अस्पताल, पार्टी, बुज़ुर्ग, नई गाड़ी वाले जैसे कई तरह के ग्राहक हैं।</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">⚠️ चुनौतियाँ</h3>
+      <ul class="clean">
+        <li><b>भरोसा</b>: अपनी महँगी गाड़ी किसी अनजान को देना। वेरिफ़िकेशन और इंश्योरेंस ज़रूरी हैं।</li>
+        <li><b>Off-platform डील</b>: ड्राइवर और ग्राहक नंबर लेकर सीधे डील कर लेते हैं, जिससे कमीशन बचता नहीं।</li>
+        <li>गाड़ी में डेंट या एक्सीडेंट हो तो ज़िम्मेदारी किसकी होगी, यह विवाद होगा।</li>
+        <li>शुरुआत में ड्राइवर और ग्राहक दोनों एक साथ चाहिए (chicken-and-egg समस्या)।</li>
+        <li>DriveU जैसे फ़ंडेड प्लेयर का मेट्रो शहरों में मज़बूत ब्रांड है।</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="market">
+  <h2><span class="n">2</span>मार्केट रिसर्च: पहले से कौन है?</h2>
+  <h3>भारत में मौजूदा ऐप्स</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>ऐप</th><th>क्या करती है</th><th>स्केल / कीमत</th><th>हमारे लिए सबक</th></tr></thead>
+    <tbody>
+      <tr><td><b>DriveU</b> (बेंगलुरु, 2015)</td><td>घंटे, आउटस्टेशन, एयरपोर्ट, वन-वे ड्राइवर; कार सर्विस और लग्ज़री रेंटल भी</td><td>FY25 रेवेन्यू ₹111.8 Cr, प्रॉफ़िटेबल; ~10 शहर; ₹129/घंटे से शुरू, 1 घंटे का पैकेज ₹279 के आसपास</td><td>सबसे बड़ा मुक़ाबला है, पर ज़्यादातर बड़े मेट्रो शहरों तक सीमित</td></tr>
+      <tr><td><b>Hire4Drive</b> (बेंगलुरु, 2014)</td><td>लोकल, आउटस्टेशन, कॉर्पोरेट ड्राइवर</td><td>~37,000 ग्राहक, 400+ ड्राइवर (उनकी लिस्टिंग के अनुसार)</td><td>कॉर्पोरेट ग्राहक अच्छा रेवेन्यू देते हैं</td></tr>
+      <tr><td><b>DriversKart</b> (चेन्नई)</td><td>घंटे, हफ़्ते, महीने के लिए ड्राइवर; मैनुअल/ऑटोमैटिक चुनें</td><td>ड्राइवर एजेंसियों से टाई-अप</td><td>मंथली ड्राइवर भी एक बड़ी डिमांड है</td></tr>
+      <tr><td><b>Drivers4Me, CarChalak, UDrivo</b> और लोकल “Call Driver” सर्विस</td><td>घंटे/दिन/आउटस्टेशन बुकिंग</td><td>छोटे और रीजनल प्लेयर</td><td>मार्केट बिखरा हुआ है, किसी एक की मोनोपॉली नहीं</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>विदेश में</h3>
+  <div class="card">
+    <p style="margin-top:0"><b>दक्षिण कोरिया: Kakao T Daeri.</b> 2020 में 1.5 लाख ड्राइवर मेंबर थे और कंपनी हर ट्रिप पर <b>20% कमीशन</b> लेती है। वहाँ पूरा मार्केट 2.77 ट्रिलियन वॉन (~$2.4 बिलियन) का था। चीन में भी “daijia” (designated driver) सर्विस काफ़ी पॉपुलर है।</p>
+    <p class="muted small" style="margin-bottom:0">सबक: “शराब पीकर गाड़ी न चलाएँ, ड्राइवर बुलाएँ” (party/night drop) वहाँ इस बिज़नेस का सबसे बड़ा हिस्सा है। भारत में भी यह बड़ा सेगमेंट बन सकता है।</p>
+  </div>
+
+  <h3>क्या ओपन-सोर्स रिपॉज़िटरी (GitHub) मौजूद है?</h3>
+  <div class="card">
+    <ul class="clean">
+      <li><b>Voyago</b> (GitHub): बिल्कुल यही आइडिया (कार मालिक को ड्राइवर) एक छोटे वेब ऐप के रूप में है, पर 0 stars के साथ। सिर्फ़ एक स्टूडेंट-लेवल प्रोजेक्ट है, प्रोडक्शन के लायक नहीं।</li>
+      <li><b>Uber-clone टेम्पलेट</b> (ridesharing-android, uber_for_x_iOS, boomer-driver आदि): इनमें गाड़ी ड्राइवर की होती है। कुछ हिस्से (मैप, ट्रैकिंग) से सीख मिल सकती है, पर फ़्लो अलग है।</li>
+      <li><b>Namma Yatri / openUber</b>: बड़ा ओपन-सोर्स राइड-हेलिंग प्रोजेक्ट है, आर्किटेक्चर समझने के लिए अच्छा रेफ़रेंस है। हमारे इस्तेमाल के लिए यह बहुत भारी और जटिल है।</li>
+      <li>CodeCanyon जैसी साइटों पर पैसे देकर “Uber clone” स्क्रिप्ट मिलती हैं। ये क्वालिटी, सिक्योरिटी और कस्टमाइज़ेशन में कमज़ोर होती हैं।</li>
+    </ul>
+    <div class="callout" style="margin-bottom:0"><b>निष्कर्ष:</b> इस आइडिया के लिए कोई तैयार, भरोसेमंद ओपन-सोर्स प्रोडक्ट नहीं है। हम <b>अपना ऐप शुरू से बनाएँगे</b>, जिससे KYC, सुरक्षा और फ़ीडबैक जैसे फ़ीचर हमारी ज़रूरत के हिसाब से होंगे और पूरा कोड आपका होगा।</div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section id="gap">
+  <h2><span class="n">3</span>हम अलग कैसे होंगे (USP)</h2>
+  <div class="grid g3">
+    <div class="card"><b>📍 Tier-2/3 शहर पहले</b><p class="small muted">DriveU जैसे प्लेयर बड़े मेट्रो में हैं। छोटे शहरों में गाड़ियाँ बहुत हैं पर ऐसी संगठित सर्विस नहीं है। हम एक शहर से शुरू करके उसमें नंबर 1 बनेंगे।</p></div>
+    <div class="card"><b>🤝 कम्युनिटी और भरोसा</b><p class="small muted">“Trusted Saathi” बैज, पसंदीदा ड्राइवर दोबारा बुक करने का ऑप्शन, ड्राइवर की प्रोफ़ाइल, रेटिंग और अनुभव, सब पारदर्शी।</p></div>
+    <div class="card"><b>📅 मंथली/परमानेंट ड्राइवर</b><p class="small muted">सिर्फ़ घंटे वाली बुकिंग नहीं। जिसे रोज़ ड्राइवर चाहिए, उसे वेरिफ़ाइड ड्राइवर प्लेसमेंट (एक बार की फ़ीस)।</p></div>
+    <div class="card"><b>👩 महिला ड्राइवर ऑप्शन</b><p class="small muted">महिलाओं और परिवारों के लिए महिला ड्राइवर चुनने का ऑप्शन, जो एक ख़ास पहचान बन सकती है।</p></div>
+    <div class="card"><b>🧓 बुज़ुर्ग और मेडिकल ट्रिप</b><p class="small muted">अस्पताल, डायलिसिस, चेक-अप के लिए “Care Driver”, जो इंतज़ार करे और मरीज़ की मदद करे।</p></div>
+    <div class="card"><b>💬 हिंदी-फ़र्स्ट + WhatsApp बुकिंग</b><p class="small muted">आसान हिंदी इंटरफ़ेस। जो ऐप न चला पाए, वो WhatsApp पर बुक कर ले।</p></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section id="model">
+  <h2><span class="n">4</span>बिज़नेस मॉडल: पैसा कैसे बनेगा</h2>
+
+  <h3>सुझाई गई कीमतें (शुरुआती, Tier-2 शहर के लिए)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>सर्विस</th><th>ग्राहक की कीमत</th><th>ड्राइवर को (80%)</th><th>नोट</th></tr></thead>
+    <tbody class="num">
+      <tr><td>घंटे वाली (कम से कम 2 घंटे)</td><td>2 घंटे ₹249 · 4 घंटे ₹449</td><td>₹199 · ₹359</td><td>उसके बाद ₹99/घंटा</td></tr>
+      <tr><td>पूरा दिन</td><td>8 घंटे ₹799 · 12 घंटे ₹1,099</td><td>₹639 · ₹879</td><td>शादी, घूमना, शॉपिंग</td></tr>
+      <tr><td>आउटस्टेशन</td><td>₹1,199/दिन + ड्राइवर का खाना ₹300</td><td>₹959 + खाना</td><td>रात रुकने की व्यवस्था ग्राहक करेगा</td></tr>
+      <tr><td>नाइट चार्ज (रात 10 से सुबह 6)</td><td>+ ₹150</td><td>₹150 पूरा ड्राइवर को</td><td>पार्टी/एयरपोर्ट</td></tr>
+      <tr><td>मंथली ड्राइवर प्लेसमेंट</td><td>एक बार ₹2,999 या पहली सैलरी का 50%</td><td>सैलरी सीधे ग्राहक देगा</td><td>90 दिन में रिप्लेसमेंट गारंटी</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small muted">ये कीमतें अंदाज़न हैं। लॉन्च से पहले अपने शहर में लोकल ड्राइवर रेट देखकर तय करेंगे। DriveU मेट्रो में ₹129/घंटे से शुरू करती है, इसलिए छोटे शहर में थोड़ा सस्ता रखना ठीक रहेगा।</p>
+
+  <h3>कमाई के 8 रास्ते</h3>
+  <div class="grid g2">
+    <div class="card"><b>1. ट्रिप कमीशन (मुख्य कमाई)</b><p class="small muted">हर बुकिंग पर 20% (कोरिया में Kakao भी 20% लेती है)। शुरुआत में ड्राइवर जोड़ने के लिए 10–15% भी रख सकते हैं।</p></div>
+    <div class="card"><b>2. बुकिंग/प्लेटफ़ॉर्म फ़ीस</b><p class="small muted">हर बुकिंग पर ₹19–29 की छोटी फ़ीस। सब्सक्रिप्शन वालों को माफ़।</p></div>
+    <div class="card"><b>3. ग्राहक सब्सक्रिप्शन “Saathi Pass”</b><p class="small muted">₹199–299/महीना: बुकिंग फ़ीस नहीं, प्रायोरिटी ड्राइवर, 10% छूट। इससे पक्की, बार-बार आने वाली कमाई होती है।</p></div>
+    <div class="card"><b>4. मंथली ड्राइवर प्लेसमेंट फ़ीस</b><p class="small muted">परमानेंट ड्राइवर दिलाने की एक बार की फ़ीस। इसमें मार्जिन बहुत अच्छा है।</p></div>
+    <div class="card"><b>5. ट्रिप प्रोटेक्शन (इंश्योरेंस ऐड-ऑन)</b><p class="small muted">₹19–29/ट्रिप। किसी इंश्योरेंस पार्टनर के साथ डैमेज कवर, जिसमें हमें कमीशन मिलेगा।</p></div>
+    <div class="card"><b>6. B2B / कॉर्पोरेट</b><p class="small muted">कार डीलर (टेस्ट ड्राइव, डिलीवरी), सर्विस सेंटर (पिकअप-ड्रॉप), होटल, अस्पताल, वेडिंग प्लानर, यूज़्ड-कार कंपनियाँ। इनसे थोक में बुकिंग मिलती है।</p></div>
+    <div class="card"><b>7. ड्राइवर ट्रेनिंग और सर्टिफ़िकेशन</b><p class="small muted">“Gold Saathi” ट्रेनिंग (ऑटोमैटिक/लग्ज़री गाड़ी, बर्ताव, फ़र्स्ट-एड)। ड्राइवर से छोटी फ़ीस लेंगे, या ट्रेनिंग फ़्री रखकर कमाई से धीरे-धीरे काटेंगे।</p></div>
+    <div class="card"><b>8. पार्टनरशिप और विज्ञापन</b><p class="small muted">कार वॉश, सर्विस, FASTag, पेट्रोल पंप, इंश्योरेंस रिन्यूअल के ऑफ़र ऐप के अंदर, जिनसे रेफ़रल कमीशन मिलेगा।</p></div>
+  </div>
+
+  <h3>एक ट्रिप का हिसाब (उदाहरण: 4 घंटे की बुकिंग)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>आइटम</th><th class="num">रकम</th></tr></thead>
+    <tbody class="num">
+      <tr><td>ग्राहक देता है (₹449 + बुकिंग फ़ीस ₹29)</td><td>₹478</td></tr>
+      <tr><td>ड्राइवर को (80% of ₹449)</td><td>− ₹359</td></tr>
+      <tr><td>पेमेंट गेटवे (~2%)</td><td>− ₹10</td></tr>
+      <tr><td>SMS/मैप/सर्वर/सपोर्ट (अंदाज़न)</td><td>− ₹9</td></tr>
+      <tr><th>हमारी कमाई (मार्केटिंग से पहले)</th><th>≈ ₹100 प्रति ट्रिप</th></tr>
+    </tbody>
+  </table></div>
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card kpi"><span class="muted small">30 ट्रिप/दिन</span><b>≈ ₹90 हज़ार/महीना</b><span class="small muted">शुरुआती 3–4 महीने</span></div>
+    <div class="card kpi"><span class="muted small">100 ट्रिप/दिन</span><b>≈ ₹3 लाख/महीना</b><span class="small muted">एक शहर में ब्रेक-ईवन के आसपास</span></div>
+    <div class="card kpi"><span class="muted small">500 ट्रिप/दिन (3–4 शहर)</span><b>≈ ₹15 लाख/महीना</b><span class="small muted">+ सब्सक्रिप्शन और प्लेसमेंट की कमाई</span></div>
+  </div>
+  <p class="small muted">ये आँकड़े अंदाज़न मॉडल हैं, गारंटी नहीं। असली नंबर शहर, कीमत और मार्केटिंग खर्च पर निर्भर करेंगे।</p>
+
+  <h3>शुरुआती खर्च (अंदाज़न)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>खर्च</th><th class="num">अंदाज़न</th></tr></thead>
+    <tbody class="num">
+      <tr><td>ऐप डेवलपमेंट</td><td>मैं बनाऊँगा, इसलिए एजेंसी का ₹3–8 लाख का खर्च बचेगा</td></tr>
+      <tr><td>डोमेन + होस्टिंग/डेटाबेस (शुरुआत में फ़्री टियर)</td><td>₹1,000–3,000/महीना</td></tr>
+      <tr><td>OTP SMS (~₹0.20/SMS), KYC API (~₹5–15/वेरिफ़िकेशन), मैप API</td><td>उपयोग के हिसाब से, शुरुआत में ₹2–5 हज़ार/महीना</td></tr>
+      <tr><td>Google Play डेवलपर अकाउंट / Apple</td><td>$25 एक बार / $99 सालाना</td></tr>
+      <tr><td>कंपनी रजिस्ट्रेशन (Pvt Ltd/LLP), GST, लीगल T&amp;C</td><td>₹15–30 हज़ार</td></tr>
+      <tr><td>लॉन्च मार्केटिंग (पहले 2–3 महीने)</td><td>₹50 हज़ार–1.5 लाख</td></tr>
+      <tr><td>ऑपरेशन टीम (2–3 लोग: वेरिफ़िकेशन, सपोर्ट)</td><td>₹40–75 हज़ार/महीना</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 5 -->
+<section id="portals">
+  <h2><span class="n">5</span>तीन पोर्टल: ग्राहक, ड्राइवर, मैनेजमेंट</h2>
+  <div class="grid g3">
+    <div class="card">
+      <h3 style="margin-top:0">🙋 ग्राहक पोर्टल</h3>
+      <ul class="clean small">
+        <li>मोबाइल OTP से रजिस्ट्रेशन + प्रोफ़ाइल</li>
+        <li>“मेरी गाड़ियाँ”: गाड़ी का नंबर (RC वेरिफ़िकेशन), मैनुअल/ऑटोमैटिक, हैचबैक/सेडान/SUV/लग्ज़री</li>
+        <li>बुकिंग: घंटे / पूरा दिन / आउटस्टेशन / मंथली; अभी या बाद के लिए</li>
+        <li>पहले से कीमत का अंदाज़ा, कूपन, UPI/कार्ड/कैश</li>
+        <li>ड्राइवर की फ़ोटो, रेटिंग, अनुभव; ट्रिप शुरू करने के लिए OTP</li>
+        <li>लाइव ट्रैकिंग, फ़ैमिली को ट्रिप शेयर, SOS बटन</li>
+        <li>ट्रिप के बाद रेटिंग, फ़ीडबैक, शिकायत; पसंदीदा ड्राइवर दोबारा बुक</li>
+        <li>Saathi Pass सब्सक्रिप्शन, रेफ़रल, इनवॉइस</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">🧑‍✈️ ड्राइवर पोर्टल</h3>
+      <ul class="clean small">
+        <li>रजिस्ट्रेशन: OTP, DL (DigiLocker), आधार eKYC, फ़ोटो/सेल्फ़ी, बैंक/UPI</li>
+        <li>स्किल: मैनुअल/ऑटोमैटिक, कौन-सी गाड़ियाँ, भाषाएँ, अनुभव, आउटस्टेशन हाँ/ना</li>
+        <li>KYC स्टेटस ट्रैकर (कौन-सा स्टेप बाक़ी है)</li>
+        <li>Online/Offline टॉगल, आने वाली बुकिंग को Accept/Decline</li>
+        <li>ट्रिप फ़्लो: पहुँचा → गाड़ी की फ़ोटो → OTP → शुरू → ख़त्म → फ़ोटो</li>
+        <li>कमाई, हफ़्ते का पेआउट, इंसेंटिव, लेवल (Bronze/Silver/Gold)</li>
+        <li>ग्राहक को रेटिंग, “संदिग्ध गतिविधि रिपोर्ट करें”, SOS</li>
+        <li>ट्रेनिंग वीडियो, नियम, सपोर्ट चैट</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">🛡️ मैनेजमेंट (एडमिन) पोर्टल</h3>
+      <ul class="clean small">
+        <li>डैशबोर्ड: आज की बुकिंग, रेवेन्यू, एक्टिव ड्राइवर, कैंसलेशन</li>
+        <li>ड्राइवर वेरिफ़िकेशन की लाइन: डॉक्यूमेंट देखें, Approve/Reject, इंटरव्यू शेड्यूल</li>
+        <li>लाइव मैप: सभी चल रही ट्रिप</li>
+        <li>शिकायतें, SOS अलर्ट, संदिग्ध रिपोर्ट, ऑटो-फ़्लैग</li>
+        <li>ब्लैकलिस्ट (फ़ोन, आधार, डिवाइस, गाड़ी नंबर)</li>
+        <li>कीमतें, कमीशन, कूपन, शहर और ज़ोन का सेटअप</li>
+        <li>फ़ीडबैक कॉल लिस्ट, ग्राहक स्कोर, डिस्काउंट भेजना</li>
+        <li>ड्राइवर पेआउट, इनवॉइस, रिपोर्ट एक्सपोर्ट</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section id="drivers">
+  <h2><span class="n">6</span>ड्राइवरों को कैसे मैनेज करें</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3 style="margin-top:0">ऑनबोर्डिंग (ड्राइवर कैसे जुड़ेगा)</h3>
+      <ol class="steps small">
+        <li><b>मोबाइल OTP</b> से रजिस्ट्रेशन। एक नंबर पर एक अकाउंट।</li>
+        <li><b>ड्राइविंग लाइसेंस</b> सीधे DigiLocker या सरकारी डेटाबेस से वेरिफ़ाई, ताकि नकली फ़ोटो नहीं चले। गाड़ी की कैटेगरी भी अपने-आप आ जाती है।</li>
+        <li><b>आधार eKYC</b> (DigiLocker से), साथ में लाइव सेल्फ़ी जो आधार/DL की फ़ोटो से मैच हो।</li>
+        <li><b>पुलिस वेरिफ़िकेशन सर्टिफ़िकेट</b> (PCC) अपलोड, या किसी थर्ड-पार्टी बैकग्राउंड-चेक कंपनी से जाँच।</li>
+        <li><b>ऑफ़िस में ड्राइविंग टेस्ट</b>: मैनुअल और ऑटोमैटिक दोनों, पार्किंग और बर्ताव समेत।</li>
+        <li><b>ट्रेनिंग</b> (2–3 घंटे): नियम, ग्राहक से बर्ताव, ऐप चलाना, SOS, गाड़ी की फ़ोटो लेना।</li>
+        <li><b>आईडी कार्ड + ड्रेस कोड</b>, उसके बाद प्रोफ़ाइल “Active” होगी।</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">रोज़ का मैनेजमेंट</h3>
+      <ul class="clean small">
+        <li><b>लेवल सिस्टम:</b> Bronze → Silver → Gold, ट्रिप, रेटिंग और कैंसलेशन के आधार पर। Gold वालों को लग्ज़री और आउटस्टेशन ट्रिप और ज़्यादा इंसेंटिव।</li>
+        <li><b>रेटिंग के नियम:</b> 4.3 से कम पर चेतावनी और दोबारा ट्रेनिंग। 4.0 से कम पर कुछ समय के लिए रोक।</li>
+        <li><b>कैंसलेशन पेनल्टी:</b> Accept करके न आने पर जुर्माना। बार-बार करने पर सस्पेंशन।</li>
+        <li><b>इंसेंटिव:</b> हफ़्ते में तय ट्रिप पूरी करने पर बोनस, पीक-टाइम (शादी सीज़न, त्योहार) बोनस, रेफ़रल बोनस।</li>
+        <li><b>पेआउट:</b> हर हफ़्ते सीधे UPI/बैंक में, ऐप में पूरा हिसाब।</li>
+        <li><b>हर साल दोबारा वेरिफ़िकेशन:</b> DL की वैलिडिटी, नया PCC।</li>
+        <li><b>ड्राइवर कम्युनिटी:</b> ड्राइवर-ऑफ़-द-मंथ, WhatsApp ग्रुप, एक्सीडेंट इंश्योरेंस, जिससे ड्राइवर प्लेटफ़ॉर्म से जुड़े रहें।</li>
+        <li><b>शिकायत ट्रैकिंग:</b> हर ड्राइवर की हिस्ट्री: शिकायतें, तारीफ़ें, चेतावनियाँ।</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section id="safety">
+  <h2><span class="n">7</span>सुरक्षा: कोई ग़लत फ़ायदा न उठाए</h2>
+  <div class="callout warn"><b>सबसे बड़ा रिस्क भरोसा है।</b> गलत नंबर, नकली डॉक्यूमेंट, चोरी की गाड़ी, स्मगलिंग, ड्राइवर का गलत बर्ताव, या ग्राहक का ड्राइवर के साथ गलत बर्ताव। हर एक के लिए नीचे सुरक्षा का इंतज़ाम है।</div>
+  <div class="tbl"><table>
+    <thead><tr><th>ख़तरा</th><th>कैसे रोकेंगे</th></tr></thead>
+    <tbody>
+      <tr><td><b>गलत/नकली मोबाइल नंबर</b></td><td>OTP के बिना रजिस्ट्रेशन नहीं। एक डिवाइस पर सीमित अकाउंट। अस्थायी (virtual) नंबर ब्लॉक। ब्लैकलिस्टेड नंबर, डिवाइस और आधार दोबारा रजिस्टर नहीं होंगे।</td></tr>
+      <tr><td><b>नकली ड्राइवर डॉक्यूमेंट</b></td><td>DL और आधार सरकारी स्रोत (DigiLocker) से फ़ेच होंगे, फ़ोटो अपलोड नहीं चलेगी। सेल्फ़ी का फ़ेस-मैच, पुलिस वेरिफ़िकेशन, फ़िज़िकल टेस्ट।</td></tr>
+      <tr><td><b>ट्रिप पर कोई और ड्राइवर पहुँच जाए</b></td><td>हर ट्रिप शुरू करने से पहले ड्राइवर की लाइव सेल्फ़ी का प्रोफ़ाइल से मैच + ग्राहक का OTP। ग्राहक ऐप में ड्राइवर की फ़ोटो देखकर पहचान करेगा।</td></tr>
+      <tr><td><b>चोरी की गाड़ी / गाड़ी किसी और की</b></td><td>गाड़ी जोड़ते समय RC नंबर की सरकारी डेटाबेस (Vahan) से जाँच: मालिक का नाम, इंश्योरेंस, PUC। RC पर नाम ग्राहक से मैच न हो तो मैनुअल वेरिफ़िकेशन।</td></tr>
+      <tr><td><b>स्मगलिंग / गैर-क़ानूनी सामान</b></td><td>ड्राइवर को <b>मना करने और ट्रिप छोड़ने का अधिकार</b>, बिना पेनल्टी। ऐप में “संदिग्ध गतिविधि रिपोर्ट” बटन (फ़ोटो + लोकेशन) जो सीधे एडमिन तक जाता है। आउटस्टेशन और रात की ट्रिप के लिए ग्राहक का ID वेरिफ़िकेशन ज़रूरी। T&amp;C में साफ़ लिखा होगा कि गाड़ी के सामान की ज़िम्मेदारी मालिक की है और हम पुलिस से पूरा सहयोग करेंगे। रिपोर्ट होने पर अकाउंट तुरंत फ़्रीज़ और डेटा पुलिस को।</td></tr>
+      <tr><td><b>संदिग्ध पैटर्न</b></td><td>ऑटो-फ़्लैग: रूट से बहुत हटना, सुनसान जगह पर लंबा रुकना, बार-बार राज्य की सीमा पार की रात वाली ट्रिप, एक ही ग्राहक के कई नए अकाउंट। एडमिन को अलर्ट जाएगा।</td></tr>
+      <tr><td><b>ड्राइवर या ग्राहक की सुरक्षा</b></td><td>दोनों के लिए SOS बटन (एडमिन + 112 + इमरजेंसी कॉन्टैक्ट)। लाइव GPS ट्रैकिंग, फ़ैमिली से ट्रिप शेयर, रात की ट्रिप पर एडमिन की नज़र।</td></tr>
+      <tr><td><b>गाड़ी में डैमेज का विवाद</b></td><td>ट्रिप शुरू और ख़त्म होते समय गाड़ी की 4 तरफ़ की फ़ोटो + ओडोमीटर + फ़्यूल की फ़ोटो, टाइमस्टैम्प के साथ। इसके अलावा ट्रिप प्रोटेक्शन इंश्योरेंस।</td></tr>
+      <tr><td><b>Off-platform डील (कमीशन चोरी)</b></td><td>नंबर मास्किंग (कॉल ऐप के ज़रिए होगी, असली नंबर नहीं दिखेगा)। ऐप से बुक करने पर इंश्योरेंस, सुरक्षा और रिवॉर्ड मिलेंगे, जो सीधी डील में नहीं मिलते। पकड़े जाने पर ड्राइवर पर कार्रवाई।</td></tr>
+      <tr><td><b>नकली रेटिंग / फ़्रॉड कूपन</b></td><td>रेटिंग सिर्फ़ पूरी हुई ट्रिप पर। कूपन एक डिवाइस/आधार पर एक बार। एक जैसे पैटर्न वाले अकाउंट्स पर फ़्लैग।</td></tr>
+      <tr><td><b>डेटा की सुरक्षा</b></td><td>DPDP Act 2023 के हिसाब से: आधार नंबर पूरा सेव नहीं होगा, डेटा एन्क्रिप्टेड, सिर्फ़ ज़रूरी स्टाफ़ को एक्सेस, प्राइवेसी पॉलिसी।</td></tr>
+    </tbody>
+  </table></div>
+  <div class="card" style="margin-top:14px">
+    <h3 style="margin-top:0">⚖️ लीगल चेकलिस्ट (लॉन्च से पहले CA/वकील से कन्फ़र्म करें)</h3>
+    <ul class="clean small">
+      <li>कंपनी रजिस्ट्रेशन (Pvt Ltd या LLP), GST, बिज़नेस बैंक अकाउंट।</li>
+      <li>ड्राइवर “independent partner” होंगे, कर्मचारी नहीं। इसका साफ़ एग्रीमेंट होगा।</li>
+      <li>गिग-वर्कर कानून: Social Security Code के तहत एग्रीगेटर को गिग-वर्कर वेलफ़ेयर में योगदान देना पड़ सकता है। राजस्थान और कर्नाटक जैसे राज्यों के अपने गिग-वर्कर कानून भी हैं।</li>
+      <li>मोटर व्हीकल एग्रीगेटर गाइडलाइंस या राज्य के नियम ड्राइवर-ओनली सर्विस पर लागू होते हैं या नहीं, यह जाँचना है।</li>
+      <li>Terms &amp; Conditions, Privacy Policy, Refund Policy, ड्राइवर कोड ऑफ़ कंडक्ट।</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 8 -->
+<section id="feedback">
+  <h2><span class="n">8</span>फ़ीडबैक सिस्टम: दोनों तरफ़ से</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3 style="margin-top:0">ड्राइवर से ग्राहक के बारे में फ़ीडबैक</h3>
+      <p class="small">हर ट्रिप के बाद ड्राइवर 30 सेकंड में बताएगा:</p>
+      <ul class="clean small">
+        <li>⭐ ओवरऑल रेटिंग (1–5)</li>
+        <li>ग्राहक का बर्ताव कैसा था? समय पर पेमेंट हुआ?</li>
+        <li>गाड़ी की हालत (ठीक / कोई दिक़्क़त), खाने-आराम का ब्रेक मिला?</li>
+        <li>कुछ संदिग्ध लगा? (हाँ हो तो सीधे रिपोर्ट फ़ॉर्म)</li>
+      </ul>
+      <p class="small muted">इससे हर ग्राहक की प्रोफ़ाइल में अपने-आप <b>“ग्राहक स्कोर”</b> बनता जाएगा।</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">ग्राहक से ड्राइवर के बारे में फ़ीडबैक</h3>
+      <ul class="clean small">
+        <li>⭐ रेटिंग + टैग: “समय पर आया”, “अच्छी ड्राइविंग”, “विनम्र”, “साफ़-सुथरा”</li>
+        <li>शिकायत: तेज़ गाड़ी चलाना, फ़ोन पर बात, देरी, बदतमीज़ी</li>
+        <li>“इसी ड्राइवर को फ़ेवरेट करें” का ऑप्शन</li>
+        <li>टिप देने का ऑप्शन (100% ड्राइवर को)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">🔁 फ़ीडबैक से ग्राहक को दोबारा बुलाना</h3>
+    <ul class="clean small">
+      <li><b>अच्छे ग्राहक</b> (स्कोर 4.5+): अगली बुकिंग पर 10–15% का “Thank You” कूपन अपने-आप।</li>
+      <li><b>15–20 दिन से बुकिंग नहीं:</b> WhatsApp पर “आपके पसंदीदा ड्राइवर रमेश जी उपलब्ध हैं, ₹50 छूट” जैसा मैसेज।</li>
+      <li><b>मैनेजमेंट टीम की कॉल:</b> हर दिन 10% ट्रिप पर फ़ोन करके फ़ीडबैक लेना। ख़राब रेटिंग वाली हर ट्रिप पर 24 घंटे में कॉल।</li>
+      <li><b>ख़राब ग्राहक</b> (बार-बार बुरा बर्ताव): चेतावनी, फिर ब्लॉक, ताकि अच्छे ड्राइवर प्लेटफ़ॉर्म पर टिके रहें।</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 9 -->
+<section id="marketing">
+  <h2><span class="n">9</span>मार्केटिंग आइडियाज़</h2>
+  <div class="callout"><b>नियम 1:</b> पहले ड्राइवर (सप्लाई), फिर ग्राहक। अगर ग्राहक ने बुक किया और ड्राइवर नहीं मिला, तो वो दोबारा नहीं आएगा। लॉन्च से पहले एक शहर में कम से कम 50–100 वेरिफ़ाइड ड्राइवर होने चाहिए।</div>
+  <div class="grid g2">
+    <div class="card">
+      <h3 style="margin-top:0">🧑‍✈️ ड्राइवर कैसे लाएँ</h3>
+      <ul class="clean small">
+        <li>ड्राइविंग स्कूल, टैक्सी स्टैंड, RTO के आसपास, ड्राइवर यूनियन</li>
+        <li>लोकल WhatsApp/Facebook ड्राइवर ग्रुप, YouTube शॉर्ट्स: “पार्ट-टाइम ड्राइवर बनकर ₹20–25 हज़ार कमाएँ”</li>
+        <li>ड्राइवर रेफ़रल: नया ड्राइवर 10 ट्रिप पूरी करे तो दोनों को ₹200</li>
+        <li>पहले 100 ड्राइवर को 0% कमीशन (पहले महीने)</li>
+        <li>रिटायर्ड फ़ौजी ड्राइवर और महिला ड्राइवर के लिए ख़ास अभियान</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">🙋 ग्राहक कैसे लाएँ</h3>
+      <ul class="clean small">
+        <li><b>लॉन्च ऑफ़र:</b> पहली बुकिंग 2 घंटे सिर्फ़ ₹99</li>
+        <li><b>रेफ़रल:</b> दोस्त को बुलाएँ, दोनों को ₹100</li>
+        <li><b>सोसाइटी/कॉलोनी:</b> RWA के साथ टाई-अप, गेट पर पोस्टर/QR, सोसाइटी के WhatsApp ग्रुप</li>
+        <li><b>अस्पताल:</b> मरीज़ों के परिवार और बुज़ुर्गों के लिए “Care Driver”</li>
+        <li><b>कार डीलर:</b> नई गाड़ी ख़रीदने वाले जो अभी चलाना नहीं जानते, उन्हें पहला महीना ड्राइवर पर छूट</li>
+        <li><b>शादी का सीज़न:</b> वेडिंग प्लानर/बैंक्वेट हॉल से पैकेज (बारात, मेहमानों की पिकअप)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">🎉 त्योहार और कैंपेन</h3>
+      <ul class="clean small">
+        <li><b>“पी है तो ड्राइवर बुलाओ”:</b> न्यू ईयर, होली, दिवाली, पार्टी नाइट। ट्रैफ़िक पुलिस के साथ जागरूकता कैंपेन भी कर सकते हैं</li>
+        <li><b>रक्षाबंधन/करवाचौथ:</b> “मम्मी-पापा को घुमाएँ” फ़ैमिली पैकेज</li>
+        <li><b>छुट्टियाँ:</b> “अपनी गाड़ी में घूमने जाएँ, ड्राइवर हमारा” आउटस्टेशन ऑफ़र</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">📱 ऑनलाइन</h3>
+      <ul class="clean small">
+        <li>Google Business Profile + “driver on hire near me” के लिए लोकल SEO</li>
+        <li>Instagram Reels / YouTube Shorts: ग्राहकों की असली कहानियाँ, ड्राइवर की ज़िंदगी</li>
+        <li>लोकल इन्फ़्लुएंसर से फ़्री ट्रिप के बदले रिव्यू</li>
+        <li>WhatsApp Business पर बुकिंग + ब्रॉडकास्ट ऑफ़र</li>
+        <li>पेट्रोल पंप, कार वॉश, सर्विस सेंटर पर QR पोस्टर</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section id="webvsapp">
+  <h2><span class="n">10</span>वेब ऐप बनाएँ या मोबाइल ऐप?</h2>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>वेब ऐप (PWA)</th><th>मोबाइल ऐप (Android/iOS)</th></tr></thead>
+    <tbody>
+      <tr><td>बनाने का समय</td><td><span class="pill good">तेज़</span> एक कोड, सब जगह चलेगा</td><td><span class="pill warn">ज़्यादा</span></td></tr>
+      <tr><td>खर्च</td><td><span class="pill good">कम</span></td><td><span class="pill warn">ज़्यादा</span> (Play Store/App Store अकाउंट, रिव्यू)</td></tr>
+      <tr><td>शेयर करना</td><td><span class="pill good">बहुत आसान</span> WhatsApp पर लिंक भेजो, खुल जाएगा, होम-स्क्रीन पर ऐड भी हो जाता है</td><td>पहले डाउनलोड करना पड़ता है</td></tr>
+      <tr><td>बैकग्राउंड GPS ट्रैकिंग (ड्राइवर के लिए ज़रूरी)</td><td><span class="pill bad">कमज़ोर</span> स्क्रीन बंद होने पर ट्रैकिंग रुक सकती है</td><td><span class="pill good">भरोसेमंद</span></td></tr>
+      <tr><td>नोटिफ़िकेशन (नई बुकिंग की घंटी)</td><td><span class="pill warn">ठीक-ठाक</span> Android पर चलते हैं, iPhone पर सीमित</td><td><span class="pill good">बढ़िया</span></td></tr>
+      <tr><td>भरोसा / ब्रांड</td><td>ठीक</td><td><span class="pill good">ज़्यादा</span> Play Store पर होने से लोग ज़्यादा भरोसा करते हैं</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout" style="margin-top:14px">
+    <b>मेरी सलाह: दोनों, पर चरणों में, एक ही कोड से।</b><br>
+    <b>फ़ेज़ 1:</b> तीनों पोर्टल (ग्राहक, ड्राइवर, एडमिन) <b>वेब ऐप (PWA)</b> के रूप में बनाएँ। जल्दी लॉन्च होगा, खर्च कम होगा और WhatsApp पर लिंक से फैलाना आसान होगा। इसमें आइडिया को असली ग्राहकों के साथ टेस्ट कर लेंगे।<br>
+    <b>फ़ेज़ 2:</b> उसी कोड को <b>Android ऐप</b> में बदलकर Play Store पर डालेंगे, पहले <b>ड्राइवर ऐप</b> (क्योंकि उसे बैकग्राउंड GPS और बुकिंग अलर्ट चाहिए), फिर ग्राहक ऐप। एडमिन पोर्टल हमेशा वेब पर ही रहेगा।<br>
+    इससे दोबारा शुरू से बनाने की ज़रूरत नहीं पड़ेगी।
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">🛠️ सुझाई गई टेक्नोलॉजी</h3>
+    <ul class="clean small">
+      <li><b>फ़्रंटएंड:</b> React / Next.js (PWA), फिर Capacitor से Android ऐप</li>
+      <li><b>बैकएंड + डेटाबेस:</b> Supabase (PostgreSQL) या Firebase: लॉगिन, रियल-टाइम बुकिंग, फ़ाइल स्टोरेज</li>
+      <li><b>मैप/ट्रैकिंग:</b> Google Maps या OpenStreetMap (सस्ता विकल्प)</li>
+      <li><b>पेमेंट:</b> Razorpay / Cashfree (UPI, कार्ड), ड्राइवर पेआउट भी</li>
+      <li><b>KYC:</b> DigiLocker-आधारित DL/आधार वेरिफ़िकेशन API (जैसे Setu, Cashfree, HyperVerge)</li>
+      <li><b>OTP/SMS/WhatsApp:</b> MSG91 / Gupshup या ऐसा कोई प्रोवाइडर; नंबर मास्किंग के लिए Exotel जैसी सर्विस</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 11 -->
+<section id="roadmap">
+  <h2><span class="n">11</span>रोडमैप</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>फ़ेज़</th><th>समय (अंदाज़न)</th><th>क्या बनेगा</th></tr></thead>
+    <tbody>
+      <tr><td><b>0. प्लान फ़ाइनल</b></td><td>1 हफ़्ता</td><td>आपके जवाब, नाम/ब्रांड, शहर, कीमतें, डिज़ाइन अप्रूवल</td></tr>
+      <tr><td><b>1. MVP (वेब ऐप)</b></td><td>4–6 हफ़्ते</td><td>ग्राहक बुकिंग, ड्राइवर रजिस्ट्रेशन + KYC अपलोड, एडमिन वेरिफ़िकेशन, OTP ट्रिप स्टार्ट, गाड़ी की फ़ोटो, रेटिंग/फ़ीडबैक, SOS, रिपोर्ट, कैश/UPI पेमेंट</td></tr>
+      <tr><td><b>2. पायलट</b></td><td>4–8 हफ़्ते</td><td>एक शहर, 50–100 ड्राइवर, असली ग्राहक; फ़ीडबैक से सुधार; ऑनलाइन पेमेंट, कूपन, रेफ़रल</td></tr>
+      <tr><td><b>3. Android ऐप + ऑटोमेशन</b></td><td>4–6 हफ़्ते</td><td>Play Store ड्राइवर ऐप (बैकग्राउंड GPS), ऑटो-मैचिंग, DigiLocker KYC API, नंबर मास्किंग, ऑटो-फ़्लैग</td></tr>
+      <tr><td><b>4. बढ़ोतरी</b></td><td>उसके बाद</td><td>Saathi Pass सब्सक्रिप्शन, मंथली प्लेसमेंट, B2B पोर्टल, ट्रिप इंश्योरेंस, नए शहर, iOS ऐप</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 12 -->
+<section id="preview">
+  <h2><span class="n">12</span>ऐप प्रीव्यू (क्लिक करके देखें)</h2>
+  <p class="muted">यह एक डेमो है, असली ऐप ऐसा दिखेगा। बटन दबाकर पूरा फ़्लो देखें: बुकिंग, ड्राइवर का आना, ट्रिप और रेटिंग।</p>
+  <div class="preview-tabs" role="group" aria-label="पोर्टल चुनें">
+    <button type="button" data-tab="cust" aria-pressed="true">🙋 ग्राहक ऐप</button>
+    <button type="button" data-tab="drv" aria-pressed="false">🧑‍✈️ ड्राइवर ऐप</button>
+    <button type="button" data-tab="adm" aria-pressed="false">🛡️ एडमिन पैनल</button>
+  </div>
+
+  <!-- Customer -->
+  <div class="phones" data-panel="cust">
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="sbar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="apphead"><h4>नमस्ते, राहुल जी 👋</h4><p>आपकी गाड़ी: Maruti Baleno · XX 01 AB 1234</p></div>
+        <div class="sbody" id="c-book">
+          <div class="m-card">
+            <span class="m-label">बुकिंग का प्रकार</span>
+            <div class="seg" id="c-type">
+              <button class="on" data-v="hour">घंटे</button>
+              <button data-v="day">पूरा दिन</button>
+              <button data-v="out">आउटस्टेशन</button>
+              <button data-v="month">मंथली</button>
+            </div>
+          </div>
+          <div class="m-card" id="c-hours-card">
+            <div class="m-row"><span class="m-label" style="margin:0">कितने घंटे?</span><b id="c-hours-val">4 घंटे</b></div>
+            <input type="range" id="c-hours" min="2" max="12" value="4" aria-label="घंटे">
+          </div>
+          <div class="m-card">
+            <span class="m-label">गाड़ी का गियर</span>
+            <div class="seg two" id="c-gear"><button class="on">मैनुअल</button><button>ऑटोमैटिक</button></div>
+            <span class="m-label" style="margin-top:10px">गाड़ी की कैटेगरी</span>
+            <div class="seg three" id="c-cat"><button class="on" data-v="1">हैचबैक/सेडान</button><button data-v="1">SUV</button><button data-v="1.2">लग्ज़री</button></div>
+          </div>
+          <div class="m-card">
+            <span class="m-label">पिकअप</span>
+            <input class="m-input" value="घर: सेक्टर 5, मालवीय नगर" aria-label="पिकअप">
+            <div class="m-row" style="margin-top:8px">
+              <label class="small"><input type="checkbox" id="c-night"> रात की ट्रिप (+₹150)</label>
+            </div>
+            <div class="m-row"><label class="small"><input type="checkbox" id="c-prot" checked> ट्रिप प्रोटेक्शन (+₹19)</label></div>
+            <div class="m-row"><label class="small"><input type="checkbox" id="c-fem"> महिला ड्राइवर चाहिए</label></div>
+          </div>
+          <div class="m-card">
+            <div class="m-row"><span>अनुमानित कीमत</span><span class="price" id="c-price">₹497</span></div>
+            <div class="m-note" id="c-break">₹449 + ₹29 बुकिंग फ़ीस + ₹19 प्रोटेक्शन</div>
+          </div>
+          <button class="m-btn" id="c-go">ड्राइवर बुक करें</button>
+        </div>
+
+        <div class="sbody hidden" id="c-assigned">
+          <div class="mapbox" aria-hidden="true"></div>
+          <div class="m-card">
+            <div class="m-row" style="justify-content:flex-start;gap:10px">
+              <div class="av">RS</div>
+              <div><b>रमेश यादव</b> <span class="pill good">✔ वेरिफ़ाइड</span><br><span class="m-note">⭐ 4.8 · 1,240 ट्रिप · 9 साल अनुभव · Gold Saathi</span></div>
+            </div>
+            <p class="m-note" style="margin:8px 0 0">🕒 8 मिनट में पहुँच रहे हैं · मैनुअल + ऑटोमैटिक</p>
+          </div>
+          <div class="m-card">
+            <span class="m-label">ड्राइवर को यह OTP बताएँ (ट्रिप शुरू करने के लिए)</span>
+            <div class="otp">4 8 2 7</div>
+          </div>
+          <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
+            <button class="m-btn ghost sm" type="button">📞 कॉल (मास्क्ड)</button>
+            <button class="m-btn ghost sm" type="button">📤 ट्रिप शेयर</button>
+          </div>
+          <div style="height:8px"></div>
+          <button class="m-btn red sm" type="button" id="c-sos">🆘 SOS इमरजेंसी</button>
+          <div style="height:8px"></div>
+          <button class="m-btn" id="c-end">ट्रिप पूरी हुई → रेटिंग दें</button>
+          <div class="toast hidden" id="c-sos-toast">SOS भेजा गया: एडमिन टीम + आपके इमरजेंसी कॉन्टैक्ट को लोकेशन के साथ अलर्ट (डेमो)</div>
+        </div>
+
+        <div class="sbody hidden" id="c-rate">
+          <div class="m-card" style="text-align:center">
+            <div class="av" style="margin:0 auto 6px">RS</div>
+            <b>रमेश जी के साथ ट्रिप कैसी रही?</b>
+            <div class="stars" id="c-stars" role="radiogroup" aria-label="रेटिंग"><span data-s="1">★</span><span data-s="2">★</span><span data-s="3">★</span><span data-s="4">★</span><span data-s="5">★</span></div>
+            <p class="m-note">4 घंटे · ₹497 · UPI से भुगतान</p>
+          </div>
+          <div class="m-card">
+            <span class="m-label">क्या अच्छा लगा?</span>
+            <div class="seg two" id="c-tags" style="grid-template-columns:1fr 1fr">
+              <button>समय पर आए</button><button>अच्छी ड्राइविंग</button><button>विनम्र</button><button>साफ़-सुथरे</button>
+            </div>
+            <textarea class="m-input" rows="2" style="margin-top:8px" placeholder="कुछ और कहना है? (शिकायत/सुझाव)"></textarea>
+            <label class="small" style="display:block;margin-top:8px"><input type="checkbox" checked> ❤️ रमेश जी को फ़ेवरेट ड्राइवर बनाएँ</label>
+          </div>
+          <button class="m-btn" id="c-submit">फ़ीडबैक भेजें</button>
+          <div class="m-card hidden" id="c-thanks" style="margin-top:10px;background:#ecfdf5;border-color:#a7f3d0">
+            🎁 <b>धन्यवाद!</b> अगली बुकिंग पर <b>10% छूट</b> का कूपन <b>SAATHI10</b> आपके अकाउंट में जुड़ गया।
+            <button class="m-btn ghost sm" style="margin-top:8px" id="c-again">नई बुकिंग करें</button>
+          </div>
+        </div>
+        <div class="tabbar"><span class="on">🏠 होम</span><span>🧾 ट्रिप</span><span>🎁 ऑफ़र</span><span>👤 प्रोफ़ाइल</span></div>
+      </div></div>
+      <p class="phone-cap">ग्राहक: बुकिंग → ड्राइवर → OTP → रेटिंग</p>
+    </div>
+  </div>
+
+  <!-- Driver -->
+  <div class="phones hidden" data-panel="drv">
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="sbar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="apphead dark"><h4>रमेश यादव · Gold Saathi</h4><p>⭐ 4.8 · इस हफ़्ते 14 ट्रिप</p></div>
+        <div class="sbody">
+          <div class="m-card m-row">
+            <div><b id="d-status">आप ऑफ़लाइन हैं</b><br><span class="m-note">ऑनलाइन होने पर बुकिंग मिलेंगी</span></div>
+            <button class="toggle" id="d-toggle" aria-label="ऑनलाइन/ऑफ़लाइन" aria-pressed="false"></button>
+          </div>
+          <div class="mini-kpi">
+            <div><span class="m-note">आज की कमाई</span><b>₹1,080</b></div>
+            <div><span class="m-note">इस हफ़्ते</span><b>₹6,940</b></div>
+          </div>
+          <div style="height:10px"></div>
+          <div class="m-card hidden" id="d-req" style="border:2px solid #0f766e">
+            <div class="m-row"><b>🔔 नई बुकिंग</b><span class="pill">00:25</span></div>
+            <p style="margin:6px 0" class="small">⏱ 4 घंटे · मैनुअल · Maruti Baleno<br>📍 मालवीय नगर (2.1 km दूर)<br>💰 आपकी कमाई: <b>₹359</b> + टिप</p>
+            <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
+              <button class="m-btn ghost sm" id="d-dec">मना करें</button>
+              <button class="m-btn sm" id="d-acc">स्वीकार करें</button>
+            </div>
+          </div>
+          <div class="m-card hidden" id="d-trip">
+            <b>ट्रिप स्टेप्स</b>
+            <div class="chk"><span class="dot ok">✓</span>ग्राहक के घर पहुँचे</div>
+            <div class="chk"><span class="dot ok">✓</span>लाइव सेल्फ़ी (फ़ेस-मैच ✔)</div>
+            <div class="chk"><span class="dot wait">!</span>गाड़ी की 4 फ़ोटो + ओडोमीटर</div>
+            <div class="chk"><span class="dot no">•</span>ग्राहक का OTP डालें</div>
+            <input class="m-input" placeholder="OTP डालें" inputmode="numeric" style="margin:8px 0" aria-label="OTP">
+            <button class="m-btn sm">ट्रिप शुरू करें</button>
+          </div>
+          <div class="m-card">
+            <b>मेरा KYC स्टेटस</b>
+            <div class="chk"><span class="dot ok">✓</span>मोबाइल OTP</div>
+            <div class="chk"><span class="dot ok">✓</span>ड्राइविंग लाइसेंस (DigiLocker)</div>
+            <div class="chk"><span class="dot ok">✓</span>आधार eKYC + सेल्फ़ी मैच</div>
+            <div class="chk"><span class="dot ok">✓</span>पुलिस वेरिफ़िकेशन</div>
+            <div class="chk"><span class="dot ok">✓</span>ड्राइविंग टेस्ट + ट्रेनिंग</div>
+          </div>
+          <button class="m-btn red sm" id="d-report">🚩 संदिग्ध गतिविधि रिपोर्ट करें</button>
+          <div class="m-card hidden" id="d-report-box" style="margin-top:10px">
+            <span class="m-label">क्या हुआ?</span>
+            <select class="m-input"><option>गाड़ी में संदिग्ध सामान</option><option>ग्राहक का बुरा बर्ताव</option><option>गलत रूट पर ज़बरदस्ती</option><option>गाड़ी के कागज़ात में गड़बड़</option><option>अन्य</option></select>
+            <button class="m-btn ghost sm" style="margin-top:8px">📷 फ़ोटो जोड़ें</button>
+            <p class="m-note">आपकी पहचान गुप्त रहेगी। आप बिना पेनल्टी ट्रिप छोड़ सकते हैं। आपकी लोकेशन एडमिन को भेजी जाएगी।</p>
+            <button class="m-btn red sm" id="d-report-send">रिपोर्ट भेजें</button>
+          </div>
+          <div class="toast hidden" id="d-toast"></div>
+        </div>
+        <div class="tabbar"><span class="on">🏠 होम</span><span>💰 कमाई</span><span>📚 ट्रेनिंग</span><span>👤 प्रोफ़ाइल</span></div>
+      </div></div>
+      <p class="phone-cap">ड्राइवर: ऑनलाइन टॉगल दबाएँ → बुकिंग आएगी</p>
+    </div>
+  </div>
+
+  <!-- Admin -->
+  <div class="phones hidden" data-panel="adm">
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="sbar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="apphead amber"><h4>मैनेजमेंट पैनल</h4><p>ज़ोन 1 · आज</p></div>
+        <div class="sbody">
+          <div class="mini-kpi">
+            <div><span class="m-note">आज की बुकिंग</span><b>86</b></div>
+            <div><span class="m-note">रेवेन्यू</span><b>₹41,200</b></div>
+            <div><span class="m-note">ऑनलाइन ड्राइवर</span><b>54</b></div>
+            <div><span class="m-note">औसत रेटिंग</span><b>4.7 ⭐</b></div>
+          </div>
+          <div style="height:10px"></div>
+          <div class="m-card">
+            <b>🚨 अलर्ट</b>
+            <div class="flag">SOS: ट्रिप #4821, ग्राहक ने बटन दबाया · 2 मिनट पहले</div>
+            <div class="flag">ड्राइवर रिपोर्ट: “गाड़ी में संदिग्ध सामान” · ट्रिप #4799</div>
+            <div class="flag y">ऑटो-फ़्लैग: रूट से 18 km हटकर, 25 मिनट से रुका · #4810</div>
+            <div class="flag y">एक ही डिवाइस से 3 नए ग्राहक अकाउंट</div>
+          </div>
+          <div class="m-card">
+            <b>🪪 ड्राइवर वेरिफ़िकेशन (7 बाक़ी)</b>
+            <div id="a-list">
+              <div class="m-row chk" data-id="1"><span>सुनील कुमार · DL ✔ · आधार ✔ · PCC ⏳</span><span><button class="m-btn sm" style="width:auto;padding:4px 8px" data-act="ok">✔</button> <button class="m-btn red sm" style="width:auto;padding:4px 8px" data-act="no">✖</button></span></div>
+              <div class="m-row chk" data-id="2"><span>पूजा मीणा · DL ✔ · आधार ✔ · PCC ✔</span><span><button class="m-btn sm" style="width:auto;padding:4px 8px" data-act="ok">✔</button> <button class="m-btn red sm" style="width:auto;padding:4px 8px" data-act="no">✖</button></span></div>
+              <div class="m-row chk" data-id="3"><span>राजू · DL ❌ (मैच नहीं)</span><span><button class="m-btn sm" style="width:auto;padding:4px 8px" data-act="ok">✔</button> <button class="m-btn red sm" style="width:auto;padding:4px 8px" data-act="no">✖</button></span></div>
+            </div>
+          </div>
+          <div class="m-card">
+            <b>📞 आज की फ़ीडबैक कॉल लिस्ट</b>
+            <div class="chk"><span class="dot wait">!</span>ट्रिप #4788: 2⭐ रेटिंग, ग्राहक को कॉल करें</div>
+            <div class="chk"><span class="dot ok">✓</span>ट्रिप #4770: 5⭐, 10% कूपन भेजा</div>
+            <div class="chk"><span class="dot no">•</span>12 ग्राहक 20 दिन से इनएक्टिव, ऑफ़र भेजें</div>
+          </div>
+          <div class="toast hidden" id="a-toast"></div>
+        </div>
+        <div class="tabbar"><span class="on">📊 डैशबोर्ड</span><span>🗺️ लाइव</span><span>🪪 KYC</span><span>⚙️ सेटिंग</span></div>
+      </div></div>
+      <p class="phone-cap">एडमिन: अलर्ट, KYC अप्रूवल, फ़ीडबैक कॉल (असली पैनल कंप्यूटर पर बड़ी स्क्रीन में होगा)</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section id="questions">
+  <h2><span class="n">13</span>डेवलपमेंट से पहले आपसे कुछ सवाल</h2>
+  <div class="card">
+    <ol class="qa">
+      <li><b>शहर:</b> सबसे पहले किस शहर में लॉन्च करना है?</li>
+      <li><b>नाम और ब्रांड:</b> “DriveSaathi” ठीक है या आपके मन में कोई और नाम है? लोगो और रंग की कोई पसंद?</li>
+      <li><b>सर्विसेज़:</b> शुरुआत में कौन-सी सर्विस रखें: घंटे, पूरा दिन, आउटस्टेशन, मंथली प्लेसमेंट? (मेरी सलाह: पहले घंटे + पूरा दिन + आउटस्टेशन)</li>
+      <li><b>कीमत और कमीशन:</b> ऊपर दी गई कीमतें और 20% कमीशन ठीक हैं?</li>
+      <li><b>पेमेंट:</b> शुरुआत में कैश + UPI, या सीधे ऑनलाइन पेमेंट (Razorpay) भी?</li>
+      <li><b>टीम:</b> ड्राइवर वेरिफ़िकेशन, टेस्ट और सपोर्ट कौन संभालेगा? आपकी ऑपरेशन टीम में कितने लोग होंगे?</li>
+      <li><b>बजट:</b> KYC API, SMS, होस्टिंग और मार्केटिंग के लिए महीने का कितना बजट है?</li>
+      <li><b>भाषा:</b> ऐप सिर्फ़ हिंदी, या हिंदी + इंग्लिश दोनों?</li>
+      <li><b>महिला ड्राइवर और Care Driver</b> वाले फ़ीचर पहले वर्ज़न में चाहिए?</li>
+      <li><b>कंपनी:</b> कंपनी रजिस्टर्ड है? (पेमेंट गेटवे और Play Store के लिए ज़रूरी होगा)</li>
+    </ol>
+    <div class="callout" style="margin-bottom:0">इन सवालों के जवाब और प्लान पर आपकी मंज़ूरी मिलने के बाद मैं <b>फ़ेज़ 1: वेब ऐप (PWA)</b> बनाना शुरू करूँगा, जिसमें तीनों पोर्टल होंगे।</div>
+  </div>
+</section>
+
+<section id="sources">
+  <h2 style="font-size:20px">स्रोत (Sources)</h2>
+  <ul class="clean small">
+    <li><a href="https://www.driveu.in/blog/driveu-continues-profit-streak-as-fy25-revenue-surges-over-rs-110-crore">DriveU FY25 रेवेन्यू ₹111.8 Cr, प्रॉफ़िट (DriveU ब्लॉग)</a></li>
+    <li><a href="https://www.driveu.in/blog/driveu-pricing-and-charges-a-complete-guide-to-what-you-pay">DriveU प्राइसिंग गाइड</a> · <a href="https://www.driveu.in/airport-drivers/">DriveU ₹129/घंटे से</a></li>
+    <li><a href="https://www.businesstoday.in/technology/story/mobility-platform-driveu-marks-3-straight-years-of-profit-eyes-rs170-crore-ntv-after-stellar-fy26-563568-2026-10-26">Business Today: DriveU लगातार 3 साल प्रॉफ़िट (अक्टूबर 2026)</a></li>
+    <li><a href="https://inc42.com/?p=406627">Inc42: DriveU सुपर ऐप</a> · <a href="https://tracxn.com/d/companies/driveu/__xNScOcqHuhZtS5b40U4osCITq7UdExMnScGJG8vSuno/funding-and-investors">Tracxn: DriveU फ़ंडिंग</a></li>
+    <li><a href="https://m.indiamart.com/hire4-drive-services">Hire4Drive</a> · <a href="https://yourstory.com/2015/12/driverskart/">DriversKart (YourStory)</a> · <a href="https://apps.apple.com/in/app/drivers4me/id1481211328">Drivers4Me</a> · <a href="https://apps.apple.com/in/app/udrivo/id6756317279">UDrivo</a></li>
+    <li><a href="https://www.asiae.co.kr/en/article/2020120310082738874">Kakao T Daeri: कोरिया मार्केट और 20% कमीशन</a></li>
+    <li><a href="https://awesome.ecosyste.ms/projects/github.com%2Fjamshibkl%2Fvoyago">Voyago (GitHub)</a> · <a href="https://github.com/MehdiRoknipour/ridesharing-android">ridesharing-android</a> · <a href="https://gitee.com/mirrors_RbkGh/openUber">openUber / Namma Yatri</a></li>
+    <li><a href="https://docs.setu.co/data/digilocker/pulldrivinglicense">Setu DigiLocker DL API</a> · <a href="https://www.cashfree.com/docs/api-reference/vrs/v2/driving-license/verify-driving-licence-details.md">Cashfree DL वेरिफ़िकेशन</a></li>
+  </ul>
+  <p class="small muted">सभी कीमतें और कमाई के अनुमान मोटे तौर पर हैं। प्रतियोगियों के आँकड़े उनकी अपनी या मीडिया रिपोर्ट से लिए गए हैं।</p>
+</section>
+
+</main>
+<footer><div class="wrap">DriveSaathi बिज़नेस प्लान और प्रीव्यू · यह फ़ाइल इंटरनेट के बिना भी खुलती है और WhatsApp पर भेजी जा सकती है।</div></footer>
+
+<script>
+(function(){
+  function $(s,r){return (r||document).querySelector(s)}
+  function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+
+  // Preview tabs
+  $$('.preview-tabs button').forEach(function(b){
+    b.addEventListener('click',function(){
+      $$('.preview-tabs button').forEach(function(x){x.setAttribute('aria-pressed','false')});
+      b.setAttribute('aria-pressed','true');
+      $$('[data-panel]').forEach(function(p){p.classList.toggle('hidden',p.getAttribute('data-panel')!==b.getAttribute('data-tab'))});
+    });
+  });
+
+  // Segmented controls
+  function seg(id,multi,cb){
+    var el=$(id); if(!el) return;
+    $$('button',el).forEach(function(b){
+      b.addEventListener('click',function(){
+        if(multi){b.classList.toggle('on')}
+        else{$$('button',el).forEach(function(x){x.classList.remove('on')});b.classList.add('on')}
+        if(cb) cb(b);
+      });
+    });
+  }
+
+  // Customer pricing
+  var type='hour';
+  function hourPrice(h){
+    if(h<=2) return 249;
+    if(h<=4) return 249+(h-2)*100;
+    if(h<=8) return 449+(h-4)*87.5;
+    return 799+(h-8)*75;
+  }
+  function calc(){
+    var h=+$('#c-hours').value, mult=+(($('#c-cat .on')||{}).getAttribute?$('#c-cat .on').getAttribute('data-v'):1);
+    var base, label;
+    if(type==='hour'){base=hourPrice(h);label=h+' घंटे'}
+    else if(type==='day'){base=1099;label='12 घंटे (पूरा दिन)'}
+    else if(type==='out'){base=1199+300;label='1 दिन आउटस्टेशन + ड्राइवर का खाना'}
+    else {base=2999;label='मंथली ड्राइवर प्लेसमेंट (एक बार)'}
+    base=Math.round(base*mult);
+    var fee=type==='month'?0:29, night=($('#c-night').checked&&type!=='month')?150:0, prot=($('#c-prot').checked&&type!=='month')?19:0;
+    var total=base+fee+night+prot;
+    $('#c-price').textContent='₹'+total.toLocaleString('en-IN');
+    var parts=['₹'+base.toLocaleString('en-IN')+' ('+label+')'];
+    if(fee) parts.push('₹'+fee+' बुकिंग फ़ीस');
+    if(night) parts.push('₹150 नाइट');
+    if(prot) parts.push('₹19 प्रोटेक्शन');
+    $('#c-break').textContent=parts.join(' + ');
+    $('#c-hours-val').textContent=h+' घंटे';
+    $('#c-hours-card').classList.toggle('hidden',type!=='hour');
+    $('#c-go').textContent=type==='month'?'मंथली ड्राइवर के लिए रिक्वेस्ट करें':'ड्राइवर बुक करें';
+  }
+  seg('#c-type',false,function(b){type=b.getAttribute('data-v');calc()});
+  seg('#c-gear',false);
+  seg('#c-cat',false,calc);
+  seg('#c-tags',true);
+  ['#c-hours','#c-night','#c-prot'].forEach(function(s){$(s).addEventListener('input',calc);$(s).addEventListener('change',calc)});
+  calc();
+
+  function show(id){['#c-book','#c-assigned','#c-rate'].forEach(function(s){$(s).classList.toggle('hidden',s!==id)})}
+  $('#c-go').addEventListener('click',function(){
+    var b=this; b.textContent='वेरिफ़ाइड ड्राइवर ढूँढ रहे हैं…'; b.disabled=true;
+    setTimeout(function(){b.disabled=false;show('#c-assigned')},1100);
+  });
+  $('#c-sos').addEventListener('click',function(){var t=$('#c-sos-toast');t.classList.remove('hidden');setTimeout(function(){t.classList.add('hidden')},3500)});
+  $('#c-end').addEventListener('click',function(){show('#c-rate')});
+  var stars=$$('#c-stars span');
+  stars.forEach(function(s){s.addEventListener('click',function(){var n=+s.getAttribute('data-s');stars.forEach(function(x){x.classList.toggle('on',+x.getAttribute('data-s')<=n)})})});
+  $('#c-submit').addEventListener('click',function(){$('#c-thanks').classList.remove('hidden');this.classList.add('hidden')});
+  $('#c-again').addEventListener('click',function(){
+    $('#c-thanks').classList.add('hidden');$('#c-submit').classList.remove('hidden');
+    stars.forEach(function(x){x.classList.remove('on')});calc();show('#c-book');
+  });
+
+  // Driver
+  function toast(id,msg){var t=$(id);t.textContent=msg;t.classList.remove('hidden');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.add('hidden')},3200)}
+  var reqTimer;
+  $('#d-toggle').addEventListener('click',function(){
+    var on=!this.classList.contains('on');
+    this.classList.toggle('on',on);this.setAttribute('aria-pressed',on);
+    $('#d-status').textContent=on?'आप ऑनलाइन हैं 🟢':'आप ऑफ़लाइन हैं';
+    clearTimeout(reqTimer);
+    if(on){reqTimer=setTimeout(function(){$('#d-req').classList.remove('hidden')},1200)}
+    else{$('#d-req').classList.add('hidden');$('#d-trip').classList.add('hidden')}
+  });
+  $('#d-acc').addEventListener('click',function(){$('#d-req').classList.add('hidden');$('#d-trip').classList.remove('hidden');toast('#d-toast','बुकिंग स्वीकार की गई। ग्राहक को आपकी जानकारी भेज दी गई है।')});
+  $('#d-dec').addEventListener('click',function(){$('#d-req').classList.add('hidden');toast('#d-toast','बुकिंग मना की गई। अगली बुकिंग का इंतज़ार करें।')});
+  $('#d-report').addEventListener('click',function(){$('#d-report-box').classList.toggle('hidden')});
+  $('#d-report-send').addEventListener('click',function(){$('#d-report-box').classList.add('hidden');toast('#d-toast','रिपोर्ट एडमिन टीम को भेज दी गई (लोकेशन सहित)। टीम तुरंत संपर्क करेगी।')});
+
+  // Admin
+  $$('#a-list [data-act]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var row=b.closest('[data-id]'), ok=b.getAttribute('data-act')==='ok';
+      row.innerHTML='<span>'+row.querySelector('span').textContent.split(' · ')[0]+(ok?' ✅ अप्रूव, ड्राइविंग टेस्ट शेड्यूल हुआ':' ❌ रिजेक्ट (कारण SMS से भेजा)')+'</span>';
+      toast('#a-toast',ok?'ड्राइवर अप्रूव हुआ, टेस्ट की तारीख़ SMS से भेजी गई':'ड्राइवर रिजेक्ट हुआ, डिवाइस/आधार पर नज़र रखी जाएगी');
+    });
+  });
+})();
+</script>
+</body>
+</html>
