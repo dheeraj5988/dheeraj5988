@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useConfig } from '../auth.jsx';
 import { rupees } from '../components/ui.jsx';
+import { DEMO, DemoGuide } from '../demo/DemoUI.jsx';
 
 export default function Landing() {
   const cfg = useConfig();
@@ -16,6 +17,7 @@ export default function Landing() {
       </section>
 
       <main className="content" style={{ paddingBottom: 40 }}>
+        {DEMO && <DemoGuide />}
         <Link to="/login?role=customer" className="card role-card">
           <div className="ic">🙋</div>
           <div className="grow"><b style={{ fontSize: 18 }}>मुझे ड्राइवर चाहिए</b><div className="small muted">अपनी गाड़ी के लिए ड्राइवर बुक करें</div></div>

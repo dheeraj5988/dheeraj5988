@@ -25,7 +25,7 @@ export default function TripDetail() {
   const b = data?.booking;
 
   async function share() {
-    const url = `${location.origin}/t/${b.shareToken}`;
+    const url = location.protocol.startsWith('http') ? `${location.origin}/t/${b.shareToken}` : `${location.href.split('#')[0]}#/t/${b.shareToken}`;
     const text = `मेरी DriveSaathi ट्रिप लाइव देखें: ${url}`;
     if (navigator.share) { try { await navigator.share({ title: 'DriveSaathi ट्रिप', text, url }); return; } catch { /* cancelled */ } }
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');

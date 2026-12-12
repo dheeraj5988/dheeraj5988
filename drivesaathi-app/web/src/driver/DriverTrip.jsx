@@ -5,6 +5,7 @@ import { getPosition, usePoll, useAction } from '../hooks.js';
 import { CATEGORY, ErrorBox, Field, GEAR, Seg, Sheet, Spinner, StatusPill, Stars, Toast, TopBar, TYPE, durationText, fmtDate, rupees } from '../components/ui.jsx';
 import { MapView, PhotoSlot } from '../components/media.jsx';
 import { ReportSheet, SosButton } from '../components/safety.jsx';
+import { DEMO, demoPhoto } from '../demo/DemoUI.jsx';
 
 const ACTIVE = ['assigned', 'arrived', 'started'];
 const KINDS = [['front', 'आगे से'], ['back', 'पीछे से'], ['left', 'बाईं साइड'], ['right', 'दाईं साइड'], ['odometer', 'ओडोमीटर (km)'], ['fuel', 'फ़्यूल (वैकल्पिक)']];
@@ -19,10 +20,23 @@ function Elapsed({ since }) {
 
 function PhotoSet({ b, phase, onUploaded }) {
   const [previews, setPreviews] = useState({});
-  const { error, run } = useAction();
+  const { busy, error, run } = useAction();
   const have = new Set(b.photos.filter((p) => p.phase === phase).map((p) => p.kind));
+  async function fillDemo() {
+    for (const [k, label] of KINDS) {
+      if (have.has(k)) continue;
+      const image = demoPhoto(label);
+      const r = await run(() => post(`/driver/trips/${b.id}/photos`, { phase, kind: k, image }));
+      if (!r) return;
+      setPreviews((x) => ({ ...x, [k]: image }));
+      onUploaded(r.booking);
+    }
+  }
   return (
     <>
+      {DEMO && have.size < KINDS.length && (
+        <button type="button" className="btn xs light" style={{ marginBottom: 8 }} disabled={busy} onClick={fillDemo}>🧪 डेमो फ़ोटो लगाएँ (कैमरा के बिना)</button>
+      )}
       <div className="photo-grid">
         {KINDS.map(([k, label]) => (
           <PhotoSlot key={k} label={label} done={have.has(k)} preview={previews[k]} onPick={async (image) => {
@@ -100,7 +114,12 @@ export default function DriverTrip() {
             <div style={{ maxWidth: 140 }}>
               <PhotoSlot label="सेल्फ़ी" capture="user" done={!!selfie} preview={selfie} onPick={async (img) => setSelfie(img)} />
             </div>
+            {DEMO && !selfie && <button type="button" className="btn xs light" style={{ marginTop: 8 }} onClick={() => setSelfie(demoPhoto('सेल्फ़ी'))}>🧪 डेमो सेल्फ़ी</button>}
             <div className="hr" />
+            {b.demoOtp && (
+              <div className="notice small">🧪 डेमो: ग्राहक की स्क्रीन पर OTP <b>{b.demoOtp}</b> है।{' '}
+                <button type="button" className="btn xs light" onClick={() => setOtp(b.demoOtp)}>भरें</button></div>
+            )}
             <Field label="3) ग्राहक से 4 अंकों का OTP पूछकर डालें">
               <input className="input" inputMode="numeric" maxLength={4} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))} style={{ fontSize: 24, letterSpacing: 8, textAlign: 'center' }} />
             </Field>

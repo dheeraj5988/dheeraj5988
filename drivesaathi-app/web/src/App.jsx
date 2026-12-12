@@ -7,6 +7,7 @@ import Track from './pages/Track.jsx';
 import CustomerApp from './customer/CustomerApp.jsx';
 import DriverApp from './driver/DriverApp.jsx';
 import AdminApp from './admin/AdminApp.jsx';
+import { DEMO, DemoSwitcher } from './demo/DemoUI.jsx';
 
 const HOME = { customer: '/c', driver: '/d', admin: '/admin' };
 
@@ -21,6 +22,8 @@ export default function App() {
   const { ready, user } = useAuth();
   if (!ready) return <Spinner />;
   return (
+    <>
+    {DEMO && user && <DemoSwitcher />}
     <Routes>
       <Route path="/" element={user ? <Navigate to={HOME[user.role]} replace /> : <Landing />} />
       <Route path="/login" element={<Login />} />
@@ -30,5 +33,6 @@ export default function App() {
       <Route path="/admin/*" element={<Guard role="admin"><AdminApp /></Guard>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </>
   );
 }

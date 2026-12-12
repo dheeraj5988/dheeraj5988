@@ -25,11 +25,14 @@ export class ApiError extends Error {
 let onUnauthorized = () => {};
 export function setUnauthorizedHandler(fn) { onUnauthorized = fn; }
 
+// In the offline demo build the API runs inside the page (see demo/boot.js).
+const doFetch = (...a) => (window.__DEMO_FETCH__ ? window.__DEMO_FETCH__(...a) : fetch(...a));
+
 export async function api(path, { method = 'GET', body } = {}) {
   const token = getToken();
   let res;
   try {
-    res = await fetch('/api' + path, {
+    res = await doFetch('/api' + path, {
       method,
       headers: {
         'content-type': 'application/json',
@@ -56,7 +59,7 @@ export const del = (p) => api(p, { method: 'DELETE' });
 
 /** Loads a protected image (KYC, trip photos) with the login token and returns an object URL. */
 export async function fetchImage(id) {
-  const res = await fetch(`/api/files/${id}`, { headers: { authorization: `Bearer ${getToken()}` } });
+  const res = await doFetch(`/api/files/${id}`, { headers: { authorization: `Bearer ${getToken()}` } });
   if (!res.ok) throw new ApiError(res.status, 'फ़ोटो नहीं खुली');
   return URL.createObjectURL(await res.blob());
 }

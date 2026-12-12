@@ -76,7 +76,7 @@ export function fileRoutes({ db, cfg }) {
     res.set('Content-Type', f.mime);
     res.set('Cache-Control', 'private, max-age=3600');
     res.set('Content-Disposition', 'inline');
-    fs.createReadStream(p).pipe(res);
+    res.send(fs.readFileSync(p));
   });
   return r;
 }

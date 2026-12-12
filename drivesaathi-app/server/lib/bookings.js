@@ -97,6 +97,9 @@ function avg(u) {
 }
 
 /** Shapes a booking for the customer, driver or admin view (each sees only what they should). */
+/** Set by the offline demo build only: lets one person play customer and driver on the same phone. */
+export const demoFlags = { showOtpToDriver: false };
+
 export function bookingView(db, b, viewer) {
   const vehicle = db.prepare('SELECT id, reg_number, make_model, gear, category, verified FROM vehicles WHERE id = ?').get(b.vehicle_id);
   const active = ACTIVE.includes(b.status);
@@ -143,6 +146,7 @@ export function bookingView(db, b, viewer) {
       phone: active || viewer === 'admin' ? c.phone : null };
     view.driverEarning = b.driver_earning;
     if (viewer === 'driver') view.myRating = ratings.find((r) => r.from_role === 'driver') || null;
+    if (viewer === 'driver' && demoFlags.showOtpToDriver && ['assigned', 'arrived'].includes(b.status)) view.demoOtp = b.start_otp;
   }
 
   if (viewer === 'admin') {

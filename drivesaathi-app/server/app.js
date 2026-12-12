@@ -41,7 +41,7 @@ export function createApp(cfg) {
 
   // General API rate limit per IP (protects against scripted abuse).
   app.use('/api', (req, _res, next) => {
-    if (!limit(`api:${req.ip}`, 600, 60000)) return next(new HttpError(429, 'बहुत ज़्यादा रिक्वेस्ट, थोड़ी देर बाद कोशिश करें'));
+    if (!cfg.demoMode && !limit(`api:${req.ip}`, 600, 60000)) return next(new HttpError(429, 'बहुत ज़्यादा रिक्वेस्ट, थोड़ी देर बाद कोशिश करें'));
     next();
   });
   app.use('/api', authenticate(db, cfg));
@@ -75,7 +75,7 @@ export function createApp(cfg) {
   });
 
   const timer = setInterval(() => { try { sweep(db); } catch (e) { console.error('sweep', e); } }, 60000);
-  timer.unref();
+  timer.unref?.();
   app.locals.db = db;
   app.locals.close = () => { clearInterval(timer); db.close(); };
   return app;

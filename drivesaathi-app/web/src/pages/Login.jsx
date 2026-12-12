@@ -4,6 +4,7 @@ import { post } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { useAction } from '../hooks.js';
 import { ErrorBox, Field, TopBar } from '../components/ui.jsx';
+import { DEMO, DEMO_ACCOUNTS, demoLogin } from '../demo/DemoUI.jsx';
 
 const TITLES = { customer: 'ग्राहक लॉगिन', driver: 'ड्राइवर लॉगिन / रजिस्ट्रेशन', admin: 'मैनेजमेंट लॉगिन' };
 const HOME = { customer: '/c', driver: '/d', admin: '/admin' };
@@ -25,6 +26,11 @@ export default function Login() {
   async function requestOtp(e) {
     e.preventDefault();
     setNotice(null);
+    if (DEMO) {
+      const r = await run(() => demoLogin(phone, role));
+      if (r) { signIn(r.token, r.user); nav(HOME[role], { replace: true }); }
+      return;
+    }
     const r = await run(() => post('/auth/otp/request', { phone, role }));
     if (r) { setSent(true); setDevOtp(r.devOtp || null); setCode(''); }
   }
@@ -42,7 +48,14 @@ export default function Login() {
         {!sent ? (
           <form onSubmit={requestOtp} className="card">
             <h2>अपना मोबाइल नंबर डालें</h2>
-            <p className="small muted">इस नंबर पर OTP आएगा।</p>
+            {DEMO ? (
+              <div className="notice small">
+                डेमो मोड: OTP नहीं लगेगा। कोई भी नंबर डालें, या ये तैयार नंबर:{' '}
+                {DEMO_ACCOUNTS.filter((a) => a.role === role).map((a, i) => (
+                  <span key={a.phone}>{i > 0 && ', '}<button type="button" className="linkish" onClick={() => setPhone(a.phone)}>{a.phone}</button></span>
+                ))}
+              </div>
+            ) : <p className="small muted">इस नंबर पर OTP आएगा।</p>}
             <Field label="मोबाइल नंबर">
               <div className="row">
                 <span className="pill" style={{ padding: '10px 10px', borderRadius: 10 }}>+91</span>
@@ -61,7 +74,7 @@ export default function Login() {
               </label>
             )}
             <ErrorBox error={error} />
-            <button className="btn block" disabled={busy || phone.length !== 10 || (role !== 'admin' && !agree)}>{busy ? 'भेज रहे हैं…' : 'OTP भेजें'}</button>
+            <button className="btn block" disabled={busy || phone.length !== 10 || (role !== 'admin' && !agree)}>{busy ? (DEMO ? 'लॉगिन हो रहा है…' : 'भेज रहे हैं…') : (DEMO ? 'लॉगिन करें' : 'OTP भेजें')}</button>
           </form>
         ) : (
           <form onSubmit={verify} className="card">

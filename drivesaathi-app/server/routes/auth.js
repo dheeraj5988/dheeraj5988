@@ -30,7 +30,7 @@ export default function authRoutes({ db, cfg, limit }) {
     if (isBlacklisted(db, 'phone', phone) || isBlacklisted(db, 'device', deviceId)) {
       throw forbidden('इस नंबर/फ़ोन से रजिस्ट्रेशन की अनुमति नहीं है। सपोर्ट से संपर्क करें।', 'blacklisted');
     }
-    if (!limit(`otp:${phone}`, 3, 10 * 60000) || !limit(`otp-ip:${req.ip}`, 15, 60 * 60000)) {
+    if (!cfg.demoMode && (!limit(`otp:${phone}`, 3, 10 * 60000) || !limit(`otp-ip:${req.ip}`, 15, 60 * 60000))) {
       throw new HttpError(429, 'बहुत बार OTP माँगा गया। 10 मिनट बाद कोशिश करें।');
     }
     const code = String(crypto.randomInt(100000, 1000000));
@@ -72,7 +72,8 @@ export default function authRoutes({ db, cfg, limit }) {
         isNew = true;
       }
       if (user.status === 'blocked') throw forbidden('आपका अकाउंट ब्लॉक कर दिया गया है। सपोर्ट से संपर्क करें।', 'blocked');
-      if (deviceId) {
+      // The offline demo plays every role on one phone, so the multi-account check is skipped there.
+      if (deviceId && !cfg.demoMode) {
         db.prepare('INSERT OR IGNORE INTO user_devices (user_id, device_id) VALUES (?,?)').run(user.id, deviceId);
         db.prepare('UPDATE users SET last_device_id = ? WHERE id = ?').run(deviceId, user.id);
         // Fraud signal: many customer accounts from one phone handset (coupon abuse, fake accounts).

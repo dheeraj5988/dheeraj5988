@@ -30,7 +30,7 @@ export function StatusPill({ status }) {
   return <span className={`pill ${tone}`}>{label}</span>;
 }
 
-export const rupees = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+export const rupees = (n) => { const x = Number(n || 0); return (x < 0 ? '−₹' : '₹') + Math.abs(x).toLocaleString('en-IN'); };
 
 export function fmtDate(iso, withTime = true) {
   if (!iso) return '';
